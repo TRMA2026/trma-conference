@@ -274,8 +274,9 @@ img{max-width:100%;display:block;}
   box-shadow:var(--shadow);transition:transform .12s;color:var(--ink);
 }
 .person:active{transform:scale(.99);}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;}
 .avatar{
-  width:42px;height:42px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+  overflow:hidden;width:42px;height:42px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
   font-weight:700;font-size:15px;color:#fff;background:var(--navy);letter-spacing:.3px;
 }
 .person .pmeta{flex:1;min-width:0;}
@@ -877,6 +878,10 @@ function updateBanner(){
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 function initials(n){return n.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();}
+/* speaker headshots live in headshots/<name-slug>.jpg */
+const HEADSHOTS=new Set(["adam-guy", "alicia-perry", "amy-penn", "andy-buechner", "burt-helm", "cheria-poole", "claire-stewart", "dave-thoms", "dominic-biegel", "gordon-beck-iii", "john-mcnamara", "lf-segura", "manuel-plasencia", "mike-pecen", "peter-ghiselli", "taylor-goldaper"]);
+const nameSlug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function avatarInner(n){const k=nameSlug(n);return HEADSHOTS.has(k)?`<img src="headshots/${k}.jpg" alt="" loading="lazy">`:initials(n);}
 function toMin(t){ // "1:15 PM" -> minutes
   const m=t.match(/(\d+):(\d+)\s*(AM|PM)/i); if(!m) return null;
   let h=+m[1]%12; if(/PM/i.test(m[3])) h+=12; return h*60 + (+m[2]);
@@ -947,7 +952,7 @@ function renderPeople(q=""){
   list.forEach(p=>{
     const has = !!(notesStore[p.id]&&notesStore[p.id].trim());
     const b=document.createElement("button"); b.className="person";
-    b.innerHTML=`<div class="avatar">${initials(p.name)}</div>
+    b.innerHTML=`<div class="avatar">${avatarInner(p.name)}</div>
       <div class="pmeta"><div class="pname">${p.name}${has?'<span class="ndot" title="You have a note"></span>':''}</div>
       <div class="pcompany">${p.title} · ${p.company}</div></div>
       <span class="role-pill ${p.role==='Keynote'?'keynote':(p.role==='Voting Member'?'voting':'')}">${p.role}</span>`;
@@ -964,7 +969,7 @@ function renderMyNotes(){
   if(!noted.length){ wrap.innerHTML=`<div class="empty">No notes yet.<br>Tap someone in Attendees to jot a note after you chat.</div>`; return; }
   noted.forEach(p=>{
     const c=document.createElement("button"); c.className="note-card";
-    c.innerHTML=`<div class="nc-head"><div class="avatar">${initials(p.name)}</div>
+    c.innerHTML=`<div class="nc-head"><div class="avatar">${avatarInner(p.name)}</div>
       <div><div class="nc-name">${p.name}</div><div class="nc-company">${p.company}</div></div></div>
       <div class="nc-note">${notesStore[p.id].replace(/</g,"&lt;")}</div>`;
     c.onclick=()=>openSheet(p);
@@ -981,7 +986,7 @@ function updateBadge(){
 let sheetPerson=null, saveTimer=null;
 function openSheet(p){
   sheetPerson=p;
-  $("#shAvatar").textContent=initials(p.name);
+  $("#shAvatar").innerHTML=avatarInner(p.name);
   $("#shName").textContent=p.name;
   $("#shTitle").textContent=p.title;
   $("#shCompany").textContent=p.company;
@@ -1016,7 +1021,7 @@ function openSessionSheet(s){
   const sw=$("#ssSpeakersWrap"), sl=$("#ssSpeakers"); sl.innerHTML="";
   if(s.speakers&&s.speakers.length){ sw.style.display="block";
     s.speakers.forEach(sp=>{ const row=document.createElement("div"); row.className="ss-spk";
-      const av=document.createElement("div"); av.className="avatar"; av.textContent=initials(sp.n);
+      const av=document.createElement("div"); av.className="avatar"; av.innerHTML=avatarInner(sp.n);
       const box=document.createElement("div"); box.style.minWidth="0";
       const nm=document.createElement("div"); nm.className="sn"; nm.textContent=sp.n; box.appendChild(nm);
       if(sp.r){ const rr=document.createElement("div"); rr.className="sr"; rr.textContent=sp.r; box.appendChild(rr); }
